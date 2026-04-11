@@ -1,0 +1,17 @@
+[project]
+name = "openenv-app"
+version = "0.1.0"
+description = "OpenEnv Hackathon Project"
+authors = [
+    {name = "Your Name"}
+]
+dependencies = [
+    "fastapi",
+    "uvicorn",
+    "pydantic",
+    "openai"
+]
+
+[build-system]
+requires = ["setuptools", "wheel"]
+build-backend = "setuptools.build_meta"
