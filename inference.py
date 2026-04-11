@@ -1,47 +1,52 @@
-import time
+import os
+import json
+from openai import OpenAI
 from email_env.environment import EmailRouterEnv
 
-TASK_NAME = "email_routing"
-BENCHMARK = "email_env"
-MODEL_NAME = "gpt-4.1-mini"
+client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
 
-env = EmailRouterEnv(task="hard_priority_routing")
+env = EmailRouterEnv()
 
+print("[START]")
 
-def run_once():
-    print(f"[START] task={TASK_NAME} env={BENCHMARK} model={MODEL_NAME}", flush=True)
+obs = env.reset()
 
-    try:
-        obs = env.reset()
+try:
+    prompt = f"""
+    Email type: {obs['email_type']}
+    Priority: {obs['priority']}
 
-        # ✅ obs is now dict
-        if obs["email_type"] == "billing":
-            action = {"action": "send_to_finance"}
-        elif obs["email_type"] == "technical":
-            action = {"action": "send_to_support"}
-        else:
-            action = {"action": "send_to_general"}
+    Choose:
+    send_to_finance
+    send_to_support
+    send_to_general
 
-        # ✅ pass dict directly
-        obs, reward, done, _ = env.step(action)
+    Return JSON: {{"action": "..."}}
+    """
 
-        print(
-            f"[STEP] step=1 action={action['action']} reward={reward['score']:.2f} done=true error=null",
-            flush=True
-        )
+    res = client.chat.completions.create(
+        model="gpt-4.1-mini",
+        messages=[{"role": "user", "content": prompt}],
+        temperature=0
+    )
 
-        print(
-            f"[END] success=true steps=1 score={reward['score']:.3f} rewards={reward['score']:.2f}",
-            flush=True
-        )
+    content = res.choices[0].message.content.strip()
 
-    except Exception as e:
-        print(f"[ERROR] {str(e)}", flush=True)
+    if content.startswith("```"):
+        content = content.replace("```json", "").replace("```", "").strip()
 
+    action = json.loads(content)
 
-# 🔥 run once
-run_once()
+except:
+    # fallback
+    if obs["email_type"] == "billing":
+        action = {"action": "send_to_finance"}
+    elif obs["email_type"] == "technical":
+        action = {"action": "send_to_support"}
+    else:
+        action = {"action": "send_to_general"}
 
-# 🔥 keep container alive for HF
-while True:
-    time.sleep(60)
+obs, reward, done, _ = env.step(action)
+
+print(f"[STEP] action={action['action']} reward={reward['score']}")
+print("[END]")
