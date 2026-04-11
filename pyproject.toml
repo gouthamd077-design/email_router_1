@@ -1,10 +1,8 @@
 [project]
-name = "openenv-app"
-version = "0.1.0"
-description = "OpenEnv Hackathon Project"
-authors = [
-    {name = "Your Name"}
-]
+name = "email-router-env"
+version = "1.0.0"
+description = "Email routing OpenEnv environment"
+authors = [{name = "Goutham"}]
 dependencies = [
     "fastapi",
     "uvicorn",
@@ -12,6 +10,5 @@ dependencies = [
     "openai"
 ]
 
-[build-system]
-requires = ["setuptools", "wheel"]
-build-backend = "setuptools.build_meta"
+[tool.setuptools]
+packages = ["email_env"]
