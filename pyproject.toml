@@ -1,14 +1,23 @@
 [project]
 name = "email-router-env"
-version = "1.0.0"
+version = "0.1.0"
 description = "Email routing OpenEnv environment"
-authors = [{name = "Goutham"}]
+requires-python = ">=3.10"
+
 dependencies = [
     "fastapi",
     "uvicorn",
     "pydantic",
-    "openai"
+    "openai",
+    "openenv-core>=0.2.0"
 ]
 
-[tool.setuptools]
-packages = ["email_env"]
+[project.scripts]
+server = "server.app:app"
+
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["."]
