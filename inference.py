@@ -1,26 +1,20 @@
- import os
+import os
 import json
-
 from email_env.environment import EmailRouterEnv
 
-# 🔹 Try OpenAI client using injected variables
-try:
-    from openai import OpenAI
-    API_BASE_URL = os.environ.get("API_BASE_URL")
-    API_KEY = os.environ.get("API_KEY")
-
-    if API_BASE_URL and API_KEY:
-        client = OpenAI(base_url=API_BASE_URL, api_key=API_KEY)
-        use_api = True
-    else:
-        use_api = False
-except:
-    use_api = False
-
-
+# 🔹 env variables
+API_BASE_URL = os.environ.get("API_BASE_URL", "https://api.openai.com/v1")
+API_KEY = os.environ.get("API_KEY")
 MODEL_NAME = os.environ.get("MODEL_NAME", "gpt-4.1-mini")
 
-env = EmailRouterEnv(task="hard_priority_routing")
+# 🔹 setup client only if key exists
+use_api = False
+if API_KEY:
+    from openai import OpenAI
+    client = OpenAI(base_url=API_BASE_URL, api_key=API_KEY)
+    use_api = True
+
+env = EmailRouterEnv()
 
 print(f"[START] task=email_routing env=email_env model={MODEL_NAME}", flush=True)
 
@@ -29,7 +23,6 @@ obs = env.reset()
 print(f"Routing {obs['email_type']} email with priority {obs['priority']}", flush=True)
 
 
-# 🔥 fallback logic (ALWAYS SAFE)
 def fallback(obs):
     if obs["email_type"] == "billing":
         return {"action": "send_to_finance"}
@@ -71,7 +64,6 @@ if use_api:
         action = fallback(obs)
 
 else:
-    print("[INFO] No API env provided → using fallback", flush=True)
     action = fallback(obs)
 
 
